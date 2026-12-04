@@ -2,6 +2,9 @@
 const locations = [
   {
     chapter: '06',
+    mapButton: 'mapRoof',
+    mapLabel: 'World Trade Center',
+    photoLabel: 'rooftop',
     title: 'On Top of the World',
     label: 'World Trade Center observation deck',
     frames: ['observation-deck.webp', 'camera-inspection.webp', 'developed-overlay.webp'],
@@ -13,6 +16,9 @@ const locations = [
   },
   {
     chapter: '07',
+    mapButton: 'mapNext',
+    mapLabel: 'Fifth Avenue',
+    photoLabel: 'Fifth Avenue',
     title: 'Christmas on Fifth Avenue',
     label: 'Snowy Fifth Avenue toy-store window',
     frames: ['fifth-avenue-storefront.png', 'fifth-avenue-developing.png'],
@@ -21,6 +27,19 @@ const locations = [
     photoAlt: 'A red model train on a snowy stone bridge above miniature ice skaters',
     photoTitle: 'The little Christmas express',
     caption: 'A whole city in one window.',
+  },
+  {
+    chapter: '08',
+    mapButton: 'mapRink',
+    mapLabel: 'Rockefeller Center',
+    title: 'Christmas on Ice',
+    label: 'Rockefeller Center ice rink at Christmas',
+    frames: ['rockefeller-rink.png', 'rockefeller-developing.png'],
+    sceneAlt: 'Kevin aims his camera at a red-scarf skater beneath the Rockefeller Center Christmas tree',
+    photo: 'rockefeller-polaroid.png',
+    photoAlt: 'A red-scarf skater gliding on the rink in front of the golden fountain and Christmas tree',
+    photoTitle: 'Christmas on Ice',
+    caption: 'Her scarf was flying the whole way around.',
   },
 ];
 
@@ -35,6 +54,10 @@ for (const index of locations.keys()) {
   } catch {}
 }
 
+function canVisit(index) {
+  return index === 0 || savedPhotos.has(index - 1) || savedPhotos.has(index);
+}
+
 function updateAlbum() {
   const count = savedPhotos.size;
   $('count').textContent = count + '/' + locations.length;
@@ -43,11 +66,12 @@ function updateAlbum() {
     const saved = savedPhotos.has(index);
     $('albumPhoto' + index).hidden = !saved;
     $('albumEmpty' + index).hidden = saved;
+    $(locations[index].mapButton).disabled = !canVisit(index);
   }
-  $('mapNext').disabled = !savedPhotos.has(0);
-  $('mapHint').textContent = savedPhotos.has(0)
+  const lockedIndex = locations.findIndex((_, index) => !canVisit(index));
+  $('mapHint').textContent = lockedIndex < 0
     ? 'Choose a stop to revisit it.'
-    : 'Develop the rooftop photo to unlock Fifth Avenue.';
+    : 'Develop the ' + locations[lockedIndex - 1].photoLabel + ' photo to unlock ' + locations[lockedIndex].mapLabel + '.';
 }
 
 let albumReturn = null;
@@ -63,7 +87,7 @@ function showPhoto(index, returnToAlbum = false) {
 }
 
 function changeLocation(index) {
-  if (phase === 'developing' || (index === 1 && !savedPhotos.has(0))) return;
+  if (phase === 'developing' || !canVisit(index)) return;
   closeModal();
   if (index === locationIndex) return;
   locationIndex = index;
@@ -78,7 +102,11 @@ function changeLocation(index) {
     frame.hidden = !filename;
   }
   sceneFrames[0].alt = location.sceneAlt;
+  const hasPrint = !location.frames[2];
+  scene.classList.toggle('has-print', hasPrint);
+  if (hasPrint) $('scenePrint').src = images + location.photo;
   resetCamera();
+  preloadLocation(index + 1);
   updateMix();
 }
 
@@ -128,8 +156,9 @@ function capture() {
     savedPhotos.add(locationIndex);
     try { localStorage.setItem(storageKey(locationIndex), 'yes'); } catch {}
     updateAlbum();
-    $('hint').textContent = firstCapture && locationIndex === 0
-      ? 'Fifth Avenue is now on your map. Select Inspect to see the photograph up close.'
+    const nextStop = locations[locationIndex + 1];
+    $('hint').textContent = firstCapture && nextStop
+      ? nextStop.mapLabel + ' is now on your map. Select Inspect to see the photograph up close.'
       : 'Your photograph is ready. Select Inspect to see it up close.';
     $('status').textContent = 'PHOTO COLLECTED';
     $('camera').disabled = false;
@@ -157,19 +186,26 @@ function setupLocations() {
   }
   $('map').onclick = () => {
     updateAlbum();
-    $('mapRoof').setAttribute('aria-current', locationIndex === 0 ? 'location' : 'false');
-    $('mapNext').setAttribute('aria-current', locationIndex === 1 ? 'location' : 'false');
+    for (const [index, location] of locations.entries()) {
+      $(location.mapButton).setAttribute('aria-current', locationIndex === index ? 'location' : 'false');
+    }
     clickSound('map');
     showModal('mapModal');
   };
-  $('mapRoof').onclick = () => changeLocation(0);
-  $('mapNext').onclick = () => changeLocation(1);
-  // Decode the next scene without delaying Chapter 06.
-  for (const name of [...locations[1].frames, locations[1].photo]) {
+  for (const [index, location] of locations.entries()) {
+    $(location.mapButton).onclick = () => changeLocation(index);
+  }
+  preloadLocation(1);
+  updateAlbum();
+}
+
+function preloadLocation(index) {
+  const location = locations[index];
+  if (!location) return;
+  for (const name of [...location.frames, location.photo]) {
     const image = new Image();
     image.src = images + name;
   }
-  updateAlbum();
 }
 
 function audio(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC()}if(ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}
@@ -196,6 +232,7 @@ function makeTrack(name, loop = false) {
 const music = makeTrack('christmas-theme', true);
 const ambience = makeTrack('wtc-winter-ambience', true);
 const street = makeTrack('fifth-avenue-winter-ambience', true);
+const rink = makeTrack('rockefeller-rink-ambience', true);
 const effectTracks = Object.fromEntries(
   Object.entries(effects).map(([id, [name]]) => [id, makeTrack(name)])
 );
@@ -205,6 +242,7 @@ const musicBed = { track: music, name: 'the Christmas theme', target: 0, pending
 const locationBeds = [
   { track: ambience, name: 'the observation deck ambience', scale: .52, target: 0, pending: false },
   { track: street, name: 'the Fifth Avenue ambience', scale: .46, target: 0, pending: false },
+  { track: rink, name: 'the Rockefeller Center rink ambience', scale: .46, target: 0, pending: false },
 ];
 const beds = [musicBed, ...locationBeds];
 
