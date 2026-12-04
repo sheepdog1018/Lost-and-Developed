@@ -31,6 +31,7 @@ const locations = [
   {
     chapter: '08',
     mapButton: 'mapRink',
+    photoLabel: 'Rockefeller Center',
     mapLabel: 'Rockefeller Center',
     title: 'Christmas on Ice',
     label: 'Rockefeller Center ice rink at Christmas',
@@ -40,6 +41,19 @@ const locations = [
     photoAlt: 'A red-scarf skater gliding on the rink in front of the golden fountain and Christmas tree',
     photoTitle: 'Christmas on Ice',
     caption: 'Her scarf was flying the whole way around.',
+  },
+  {
+    chapter: '09',
+    mapButton: 'mapPark',
+    mapLabel: 'Central Park',
+    title: 'Gapstow Bridge',
+    label: 'Snowy Gapstow Bridge in Central Park at dusk',
+    frames: ['central-park-bridge.png', 'central-park-developing.png'],
+    sceneAlt: 'Kevin photographing four pigeons in flight above Gapstow Bridge',
+    photo: 'central-park-polaroid.png',
+    photoAlt: 'Four pigeons in a blue dusk sky above the snowy stone bridge and lamplit pond',
+    photoTitle: 'A quiet corner of New York',
+    caption: 'They all took off at once.',
   },
 ];
 
@@ -233,6 +247,7 @@ const music = makeTrack('christmas-theme', true);
 const ambience = makeTrack('wtc-winter-ambience', true);
 const street = makeTrack('fifth-avenue-winter-ambience', true);
 const rink = makeTrack('rockefeller-rink-ambience', true);
+const park = makeTrack('central-park-winter-ambience', true);
 const effectTracks = Object.fromEntries(
   Object.entries(effects).map(([id, [name]]) => [id, makeTrack(name)])
 );
@@ -245,6 +260,7 @@ const locationBeds = [
   { track: ambience, name: 'the observation deck ambience', scale: .52, target: 0, pending: false },
   { track: street, name: 'the Fifth Avenue ambience', scale: .46, target: 0, pending: false },
   { track: rink, name: 'the Rockefeller Center rink ambience', scale: .46, target: 0, pending: false },
+  { track: park, name: 'the Central Park ambience', scale: .46, target: 0, pending: false },
 ];
 const beds = [musicBed, ...locationBeds];
 
@@ -336,7 +352,8 @@ function beginAdventure() {
   toggleSound(true);
   if (introPlaying) {
     // Start both tracks during the click, then bring ambience up after the theme.
-    if (levels.ambience > 0) startBed(locationBeds[locationIndex]);
+    const localBed = locationBeds[locationIndex];
+    if (levels.ambience > 0 && localBed) startBed(localBed);
     introTimer = setTimeout(() => endIntro(true), introHoldMs);
   }
 }
