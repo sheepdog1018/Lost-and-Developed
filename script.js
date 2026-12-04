@@ -134,6 +134,7 @@ const locations = [
       {
         photoId: 5,
         angleName: 'entrance',
+        canOrderRoomService: true,
         label: 'The Plaza’s revolving door and snowy red carpet',
         frames: ['plaza-doors.png', 'plaza-doors-developing.png'],
         sceneAlt: 'Kevin aims his camera at the Plaza’s brass revolving door',
@@ -141,6 +142,19 @@ const locations = [
         photoAlt: 'Christmas lights glint in the brass and glass above a snowy red carpet',
         photoTitle: 'The Plaza entrance',
         caption: 'The snow was already melting on the red carpet.',
+      },
+      {
+        photoId: 11,
+        angleName: 'hotel room',
+        afterRoomService: true,
+        indoors: true,
+        label: 'Inside Kevin’s Plaza suite with the room-service cart',
+        frames: ['plaza-room-service.png', 'plaza-room-service-developing.png'],
+        sceneAlt: 'Kevin photographs a tower of ice cream and the Talkboy on a silver cart',
+        photo: 'plaza-room-service-polaroid.png',
+        photoAlt: 'A giant hot-fudge sundae and the Talkboy sit on a silver tray',
+        photoTitle: 'Room service, please',
+        caption: 'It was even taller than I asked for.',
       },
     ],
   },
@@ -250,6 +264,58 @@ function takeDoves() {
   toast('Two turtle doves added to your backpack');
 }
 
+const roomServicePhotoId = 11;
+const roomServiceKey = 'lost-developed-room-service';
+let roomServiceDelivered = false;
+let roomServicePending = false;
+let roomServiceTimer;
+try { roomServiceDelivered = localStorage.getItem(roomServiceKey) === 'yes'; } catch {}
+
+function updateRoomService() {
+  const canOrder = currentPhoto.canOrderRoomService && !roomServiceDelivered && !roomServicePending;
+  $('orderRoomService').hidden = !canOrder || phase === 'developing';
+}
+
+function finishRoomService() {
+  if (!roomServicePending) return;
+  clearTimeout(roomServiceTimer);
+  roomServicePending = false;
+  roomServiceRecording.pause();
+  roomServiceDelivered = true;
+  try { localStorage.setItem(roomServiceKey, 'yes'); } catch {}
+  if (!$('roomServiceModal').hidden) closeModal();
+  if (currentPhoto.canOrderRoomService && phase !== 'developing'
+      && !document.querySelector('.modal:not([hidden])')) {
+    setPhotoView(albumPhotos.get(roomServicePhotoId));
+    $('hint').textContent = 'Room service has arrived. Take a photo of the sundae.';
+    $('camera').focus();
+  } else {
+    updateAngleButton();
+    updateRoomService();
+    updateMix();
+  }
+  toast('Room service has arrived');
+}
+
+function orderRoomService() {
+  if (!currentPhoto.canOrderRoomService || roomServiceDelivered
+      || roomServicePending || phase === 'developing') return;
+  roomServicePending = true;
+  updateRoomService();
+  updateMix();
+  clickSound('play');
+  showModal('roomServiceModal');
+  roomServiceTimer = setTimeout(finishRoomService, enabled && levels.effects ? 12000 : 4000);
+  if (enabled && levels.effects) {
+    roomServiceRecording.currentTime = 0;
+    roomServiceRecording.play().catch(() => {
+      if (!roomServicePending) return;
+      clearTimeout(roomServiceTimer);
+      roomServiceTimer = setTimeout(finishRoomService, 4000);
+    });
+  }
+}
+
 let albumReturn = null;
 
 function showPhoto(photoId, returnToAlbum = false) {
@@ -269,21 +335,21 @@ function changeLocation(index) {
   locationIndex = index;
   const location = locations[index];
   scene.dataset.location = String(index);
-  scene.classList.toggle('indoors', Boolean(location.indoors));
   $('chapterNumber').textContent = 'New York City · Chapter ' + location.chapter;
   $('chapterName').textContent = location.title;
   setPhotoView(location);
   preloadLocation(index + 1);
-  updateMix();
 }
 
 function nextPhotoView() {
-  const views = viewsAt(locations[locationIndex]).filter(photo => !photo.afterDoveGift || doveGiven);
+  const views = viewsAt(locations[locationIndex]).filter(photo =>
+    (!photo.afterDoveGift || doveGiven) && (!photo.afterRoomService || roomServiceDelivered));
   return views[(views.indexOf(currentPhoto) + 1) % views.length];
 }
 
 function setPhotoView(photo) {
   currentPhoto = photo;
+  scene.classList.toggle('indoors', Boolean(photo.indoors));
   scene.dataset.photo = String(photo.photoId);
   scene.setAttribute('aria-label', photo.label);
   for (const [frameIndex, frame] of sceneFrames.entries()) {
@@ -295,38 +361,109 @@ function setPhotoView(photo) {
   const hasPrint = !photo.frames[2];
   scene.classList.toggle('has-print', hasPrint);
   if (hasPrint) $('scenePrint').src = images + photo.photo;
+  updateAngleButton();
+  resetCamera();
+  updateMix();
+}
+
+function updateAngleButton() {
   const alternate = nextPhotoView();
   $('angle').hidden = alternate === currentPhoto;
   if (alternate !== currentPhoto) $('angle').textContent = 'View ' + alternate.angleName;
-  resetCamera();
 }
 
+let developmentFrame;
+let ejectTimer;
+
 function resetCamera() {
-  phase = 'ready';
+  const saved = savedPhotos.has(currentPhoto.photoId);
+  phase = saved ? 'stowed' : 'ready';
   scene.classList.remove('inspecting');
   scene.style.setProperty('--develop', '0');
   $('camera').disabled = false;
   $('angle').disabled = false;
   $('camera').querySelector('span').textContent = 'Take photo';
-  $('view').disabled = true;
+  $('camera').classList.toggle('primary', !saved);
+  $('view').disabled = !saved;
+  $('view').classList.toggle('primary', saved);
+  $('view').querySelector('span').textContent = 'Inspect';
   $('hotspot').disabled = false;
-  $('hotspot').setAttribute('aria-label', 'Take photograph');
-  $('hint').textContent = 'Select the camera to take a photograph.';
-  $('status').textContent = 'READY';
+  $('hotspot').setAttribute('aria-label', saved ? 'Bring out photograph' : 'Take photograph');
+  $('hint').textContent = saved ? 'Select Inspect to bring out your photograph.' : 'Select the camera to take a photograph.';
+  $('status').textContent = saved ? 'PHOTO STOWED' : 'READY';
   updateBackpack();
+  updateRoomService();
   if (canGiveDove()) $('hint').textContent = 'The Pigeon Lady is nearby. You have a dove for her.';
+}
+
+function showDevelopedPhoto() {
+  phase = 'done';
+  scene.classList.add('inspecting');
+  scene.style.setProperty('--develop', '1');
+  $('status').textContent = 'PHOTO COLLECTED';
+  $('camera').disabled = false;
+  $('camera').classList.remove('primary');
+  $('camera').querySelector('span').textContent = 'Lower photo';
+  $('view').disabled = false;
+  $('view').classList.add('primary');
+  $('view').querySelector('span').textContent = 'Stow photo';
+  $('hotspot').disabled = false;
+  $('map').disabled = false;
+  $('angle').disabled = false;
+  $('hotspot').setAttribute('aria-label', 'Inspect photograph');
+}
+
+function switchPhotoPosition() {
+  if (phase === 'done') {
+    resetCamera();
+  } else if (phase === 'stowed') {
+    showDevelopedPhoto();
+    $('hint').textContent = 'Select the photograph to see it up close.';
+  } else {
+    return;
+  }
+  clickSound('photo');
+}
+
+function resetProgress() {
+  cancelAnimationFrame(developmentFrame);
+  clearTimeout(ejectTimer);
+  clearTimeout(roomServiceTimer);
+  roomServicePending = false;
+  roomServiceRecording.pause();
+  endIntro();
+
+  let persisted = true;
+  for (const key of [...albumPhotos.keys()].map(storageKey).concat(doveSaveKey, doveGiftKey, roomServiceKey)) {
+    try { localStorage.removeItem(key); } catch { persisted = false; }
+  }
+  savedPhotos.clear();
+  hasTurtleDoves = false;
+  doveGiven = false;
+  roomServiceDelivered = false;
+  albumReturn = null;
+  phase = 'ready';
+  $('map').disabled = false;
+  $('flash').classList.remove('fire');
+  $('resetProgressModal').hidden = true;
+  if (locationIndex === 0) resetCamera();
+  else changeLocation(0);
+  updateAlbum();
+  showModal('start');
+  toast(persisted ? 'Progress reset' : 'Progress reset for this session only');
 }
 
 function capture() {
   if (phase === 'developing') return;
   if (phase === 'done') {
-    clickSound('photo');
-    resetCamera();
+    switchPhotoPosition();
     return;
   }
   phase = 'developing';
   updateBackpack();
+  updateRoomService();
   $('camera').disabled = true;
+  $('view').disabled = true;
   $('hotspot').disabled = true;
   $('map').disabled = true;
   $('angle').disabled = true;
@@ -338,53 +475,53 @@ function capture() {
   void $('flash').offsetWidth;
   $('flash').classList.add('fire');
   scene.classList.add('inspecting');
-  setTimeout(() => clickSound('eject'), 350);
+  ejectTimer = setTimeout(() => clickSound('eject'), 350);
   const start = performance.now();
   const duration = 7000;
   function develop(now) {
     const progress = Math.min(1, (now - start) / duration);
     scene.style.setProperty('--develop', String(Math.pow(progress, 1.35)));
     if (progress < 1) {
-      requestAnimationFrame(develop);
+      developmentFrame = requestAnimationFrame(develop);
       return;
     }
-    phase = 'done';
+    showDevelopedPhoto();
     const firstCapture = !savedPhotos.has(photoId);
     savedPhotos.add(photoId);
     try { localStorage.setItem(storageKey(photoId), 'yes'); } catch {}
     updateAlbum();
     const nextStop = locations[locationIndex + 1];
     $('hint').textContent = firstCapture && nextStop && photoId === locations[locationIndex].photoId
-      ? 'You can now visit ' + nextStop.mapLabel + ' from the map. Select Inspect to see the photograph up close.'
-      : 'Your photograph is ready. Select Inspect to see it up close.';
+      ? 'You can now visit ' + nextStop.mapLabel + ' from the map. Select the photograph to see it up close.'
+      : 'Your photograph is ready. Select it to see it up close.';
     updateBackpack();
+    updateRoomService();
     if (canTakeDoves()) $('hint').textContent = 'Mr. Duncan offers you the two turtle doves.';
-    $('status').textContent = 'PHOTO COLLECTED';
-    $('camera').disabled = false;
-    $('camera').querySelector('span').textContent = 'Lower photo';
-    $('view').disabled = false;
-    $('hotspot').disabled = false;
-    $('map').disabled = false;
-    $('angle').disabled = false;
-    $('hotspot').setAttribute('aria-label', 'Inspect photograph');
     toast(firstCapture ? 'Photograph added to your album' : 'Photograph developed');
     clickSound('photo');
   }
-  requestAnimationFrame(develop);
+  developmentFrame = requestAnimationFrame(develop);
 }
 
 function setupLocations() {
   $('camera').onclick = capture;
   $('takeDoves').onclick = takeDoves;
   $('giveDove').onclick = giveDove;
+  $('orderRoomService').onclick = orderRoomService;
+  roomServiceRecording.onended = finishRoomService;
+  updateRoomService();
   $('backpack').onclick = () => {
     updateBackpack();
     clickSound('zipper');
     showModal('backpackModal');
   };
   updateBackpack();
-  $('hotspot').onclick = () => phase === 'done' ? showPhoto(currentPhoto.photoId) : capture();
-  $('view').onclick = () => showPhoto(currentPhoto.photoId);
+  $('hotspot').onclick = () => {
+    if (phase === 'done') showPhoto(currentPhoto.photoId);
+    else if (phase === 'stowed') switchPhotoPosition();
+    else capture();
+  };
+  $('view').onclick = switchPhotoPosition;
   $('angle').onclick = () => {
     if (phase !== 'developing') setPhotoView(nextPhotoView());
   };
@@ -408,6 +545,7 @@ function setupLocations() {
   }
   preloadLocation(1);
   updateAlbum();
+  resetCamera();
 }
 
 function preloadLocation(index) {
@@ -421,6 +559,10 @@ function preloadLocation(index) {
 
 function audio(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC()}if(ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}
 const audioFolder = 'assets/audio/';
+const roomServiceRecording = new Audio(audioFolder + 'room-service-order.wav');
+roomServiceRecording.preload = 'auto';
+roomServiceRecording.playbackRate = .70;
+roomServiceRecording.preservesPitch = false;
 const levels = { music: .55, ambience: .55, effects: .70 };
 const effects = {
   shutter: ['polaroid-shutter', .65],
@@ -509,7 +651,7 @@ function updateMix() {
   const title = !$('start').hidden;
   musicBed.target = enabled && (title || introPlaying) ? levels.music * .42 : 0;
   const locationVolume = enabled && !title && !introPlaying
-    ? levels.ambience * (playing || recording ? .25 : 1)
+    ? levels.ambience * (playing || recording || roomServicePending ? .25 : 1) * (currentPhoto.afterRoomService ? .30 : 1)
     : 0;
   for (const [index, bed] of locationBeds.entries()) {
     bed.target = index === locationIndex ? locationVolume * bed.scale : 0;
@@ -517,6 +659,8 @@ function updateMix() {
   for (const bed of beds) if (bed.target) startBed(bed);
   mixTime = performance.now();
   if (!mixFrame) mixFrame = requestAnimationFrame(fadeBeds);
+  roomServiceRecording.volume = enabled ? levels.effects * .85 : 0;
+  if (!enabled) roomServiceRecording.pause();
   for (const [id, track] of Object.entries(effectTracks)) {
     track.volume = enabled ? effects[id][1] * levels.effects : 0;
     if (!enabled) track.pause();
@@ -580,6 +724,8 @@ function replaceAmbience(file) {
 
 function setupMixer() {
   $('audioSettings').onclick = () => showModal('audioModal');
+  $('resetProgress').onclick = () => showModal('resetProgressModal');
+  $('confirmReset').onclick = resetProgress;
   for (const [channel, slider, value] of [
     ['music', 'musicLevel', 'musicVal'],
     ['ambience', 'windLevel', 'windVal'],
@@ -602,7 +748,7 @@ function setupMixer() {
 
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600)}
 function showModal(id){modalFocus=document.activeElement;document.querySelectorAll('.modal').forEach(m=>m.hidden=true);$(id).hidden=false;if(id==='photoModal')clickSound('photo');updateMix();const b=$(id).querySelector('button');if(b)b.focus();}
-function closeModal(){const active=document.querySelector('.modal:not([hidden])');if(active?.id==='photoModal'&&albumReturn){active.hidden=true;$('albumModal').hidden=false;albumReturn.focus();albumReturn=null;modalFocus=$('album');return}if(active&&active.id==='talkModal'){stopTape(false);if(recording)finishRecording();}if(active)active.hidden=true;updateMix();if(modalFocus&&document.contains(modalFocus))modalFocus.focus();}
+function closeModal(){const active=document.querySelector('.modal:not([hidden])');if(active?.id==='resetProgressModal'){active.hidden=true;$('audioModal').hidden=false;$('resetProgress').focus();modalFocus=$('audioSettings');return}if(active?.id==='photoModal'&&albumReturn){active.hidden=true;$('albumModal').hidden=false;albumReturn.focus();albumReturn=null;modalFocus=$('album');return}if(active&&active.id==='talkModal'){stopTape(false);if(recording)finishRecording();}if(active)active.hidden=true;updateMix();if(modalFocus&&document.contains(modalFocus))modalFocus.focus();}
 $('talk').onclick=()=>{showModal('talkModal');renderTape()};$('sound').onclick=()=>toggleSound(!enabled);$('home').onclick=()=>{endIntro();showModal('start')};$('begin').onclick=beginAdventure;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);document.querySelectorAll('.modal:not(.start)').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal()}));document.addEventListener('keydown',e=>{let active=document.querySelector('.modal:not([hidden])');if(e.key==='Escape'&&active&&active.id!=='start')closeModal();if(e.key==='Tab'&&active){const buttons=[...active.querySelectorAll('button:not([disabled]), input:not([hidden]), [tabindex="0"]')].filter(b=>b.offsetParent!==null);if(buttons.length){const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 // Cassette transport, local audio import and microphone recording.
 let tapeBuffer=null,tapeSource=null,tapeGain=null,tapeOffset=0,tapeStarted=0,tapeSpeed=1,playing=false,tapeDuration=24,loadingTape=false,tapeRevision=0,recorderStream=null,mediaRecorder=null,recording=false,recordRequest=false,recChunks=[];

@@ -136,3 +136,20 @@
   height: 11.34%;
   transform: rotate(7.5deg);
 }
+
+#orderRoomService[hidden] { display: none; }
+.scene[data-photo="11"] .scene-print {
+  left: 31.15%;
+  top: 42.35%;
+  width: 6.65%;
+  height: 11.72%;
+  transform: rotate(8deg);
+}
+.scene[data-photo="11"] .hotspot { left: 28%; top: 37%; width: 12%; }
+.scene[data-photo="11"].inspecting .hotspot { left: 29%; top: 41%; width: 11%; }
+
+.progress-settings { margin-top: 20px; border-top: 1px solid #bda77a65; padding-top: 12px; }
+.progress-settings h3 { margin: 0 0 10px; font-size: 16px; }
+.reset-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+.reset-progress { color: #ffdfda; border-color: #ba796c; }
+.reset-progress:hover { background: #5a302b; border-color: #f1a597; }
