@@ -2,6 +2,7 @@
 const locations = [
   {
     chapter: '06',
+    photoId: 0,
     mapButton: 'mapRoof',
     mapLabel: 'World Trade Center',
     photoLabel: 'rooftop',
@@ -16,10 +17,12 @@ const locations = [
   },
   {
     chapter: '07',
+    photoId: 1,
     mapButton: 'mapNext',
     mapLabel: 'Fifth Avenue',
     photoLabel: 'Fifth Avenue',
     title: 'Christmas on Fifth Avenue',
+    angleName: 'main window',
     label: 'Snowy Fifth Avenue toy-store window',
     frames: ['fifth-avenue-storefront.png', 'fifth-avenue-developing.png'],
     sceneAlt: 'Kevin aiming his camera at a miniature Christmas train in a Fifth Avenue window',
@@ -27,13 +30,28 @@ const locations = [
     photoAlt: 'A red model train on a snowy stone bridge above miniature ice skaters',
     photoTitle: 'The little Christmas express',
     caption: 'A whole city in one window.',
+    extraPhotos: [
+      {
+        photoId: 6,
+        angleName: 'side window',
+        label: 'Wind-up drummer in the Fifth Avenue toy-store side window',
+        frames: ['fifth-avenue-side-window.png', 'fifth-avenue-side-developing.png'],
+        sceneAlt: 'Kevin aims his camera at a wind-up drummer in the toy-store side window',
+        photo: 'fifth-avenue-drummer-polaroid.png',
+        photoAlt: 'A red and blue toy drummer with a brass wind-up key and shoppers reflected in the glass',
+        photoTitle: 'The little drummer',
+        caption: 'I could see the whole street in the glass.',
+      },
+    ],
   },
   {
     chapter: '08',
+    photoId: 2,
     mapButton: 'mapRink',
     photoLabel: 'Rockefeller Center',
     mapLabel: 'Rockefeller Center',
     title: 'Christmas on Ice',
+    angleName: 'wide rink',
     label: 'Rockefeller Center ice rink at Christmas',
     frames: ['rockefeller-rink.png', 'rockefeller-developing.png'],
     sceneAlt: 'Kevin aims his camera at a red-scarf skater beneath the Rockefeller Center Christmas tree',
@@ -41,12 +59,29 @@ const locations = [
     photoAlt: 'A red-scarf skater gliding on the rink in front of the golden fountain and Christmas tree',
     photoTitle: 'Christmas on Ice',
     caption: 'Her scarf was flying the whole way around.',
+    extraPhotos: [
+      {
+        photoId: 7,
+        angleName: 'the ice',
+        label: 'Close-up of white figure skates cutting across the Rockefeller Center rink',
+        frames: ['rockefeller-skates.png', 'rockefeller-skates-developing.png'],
+        sceneAlt: 'Kevin aims his camera at white skates tracing a curve across the ice',
+        photo: 'rockefeller-skates-polaroid.png',
+        photoAlt: 'White figure skates carve a curve through the red and gold reflections on the ice',
+        photoTitle: 'Skate marks on the ice',
+        caption: 'You could hear the blade before she went by.',
+      },
+    ],
   },
   {
     chapter: '09',
+    photoId: 3,
     mapButton: 'mapPark',
     mapLabel: 'Central Park',
+    photoLabel: 'Central Park',
     title: 'Gapstow Bridge',
+    angleName: 'the bridge',
+    benchView: 8,
     label: 'Snowy Gapstow Bridge in Central Park at dusk',
     frames: ['central-park-bridge.png', 'central-park-developing.png'],
     sceneAlt: 'Kevin photographing four pigeons in flight above Gapstow Bridge',
@@ -54,6 +89,75 @@ const locations = [
     photoAlt: 'Four pigeons in a blue dusk sky above the snowy stone bridge and lamplit pond',
     photoTitle: 'A quiet corner of New York',
     caption: 'They all took off at once.',
+    extraPhotos: [
+      {
+        photoId: 8,
+        angleName: 'the bench',
+        label: 'An empty bench under a lamp in snowy Central Park',
+        frames: ['central-park-bench.png', 'central-park-bench-developing.png'],
+        sceneAlt: 'Kevin aims his camera at a lamplit bench and footprints in the snow',
+        photo: 'central-park-bench-polaroid.png',
+        photoAlt: 'A trail of footprints leads to a snow-covered bench beneath an amber park lamp',
+        photoTitle: 'Footprints in the snow',
+        caption: 'The tracks stopped at the bench.',
+      },
+      {
+        photoId: 10,
+        angleName: 'the Pigeon Lady',
+        afterDoveGift: true,
+        label: 'The Pigeon Lady holding a turtle dove by the Central Park pond',
+        frames: ['central-park-pigeon-lady.png', 'central-park-pigeon-lady-developing.png'],
+        sceneAlt: 'Kevin raises his camera as the Pigeon Lady holds her turtle dove',
+        photo: 'central-park-dove-gift-polaroid.png',
+        photoAlt: 'A white turtle dove passes from Kevin’s mitten to the Pigeon Lady’s glove',
+        photoTitle: 'A dove for a friend',
+        caption: 'She kept one. I kept the other.',
+      },
+    ],
+  },
+  {
+    chapter: '10',
+    photoId: 4,
+    mapButton: 'mapPlaza',
+    mapLabel: 'the Plaza',
+    photoLabel: 'Plaza taxi',
+    title: 'Outside the Plaza',
+    angleName: 'street',
+    label: 'The Plaza Hotel entrance on a snowy December night',
+    frames: ['plaza-entrance.png', 'plaza-developing.png'],
+    sceneAlt: 'Kevin aims his camera at a departing yellow taxi outside the Plaza Hotel',
+    photo: 'plaza-polaroid.png',
+    photoAlt: 'A yellow taxi pulling away beneath the Plaza’s Christmas lights, its red taillights reflected in the street',
+    photoTitle: 'Taxi lights at the Plaza',
+    caption: 'The whole street lit up when the taxi pulled away.',
+    extraPhotos: [
+      {
+        photoId: 5,
+        angleName: 'entrance',
+        label: 'The Plaza’s revolving door and snowy red carpet',
+        frames: ['plaza-doors.png', 'plaza-doors-developing.png'],
+        sceneAlt: 'Kevin aims his camera at the Plaza’s brass revolving door',
+        photo: 'plaza-doors-polaroid.png',
+        photoAlt: 'Christmas lights glint in the brass and glass above a snowy red carpet',
+        photoTitle: 'The Plaza entrance',
+        caption: 'The snow was already melting on the red carpet.',
+      },
+    ],
+  },
+  {
+    chapter: '11',
+    photoId: 9,
+    mapButton: 'mapDuncans',
+    mapLabel: 'Duncan’s Toy Chest',
+    title: 'Duncan’s Toy Chest',
+    indoors: true,
+    label: 'Inside Duncan’s Toy Chest at the checkout counter',
+    frames: ['duncans-toy-chest.png', 'duncans-toy-chest-developing.png'],
+    sceneAlt: 'Kevin photographs Mr. Duncan presenting two ceramic turtle-dove ornaments',
+    photo: 'duncans-turtle-doves-polaroid.png',
+    photoAlt: 'Mr. Duncan offers two white ceramic turtle doves in a velvet box',
+    photoTitle: 'One to keep, one to give',
+    caption: 'I knew who I wanted to give the other one to.',
   },
 ];
 
@@ -61,26 +165,31 @@ const images = 'assets/images/';
 const savedPhotos = new Set();
 const sceneFrames = [...scene.querySelectorAll('.frame')];
 let locationIndex = 0;
-const storageKey = index => 'lost-developed-photo-0' + (index + 1);
-for (const index of locations.keys()) {
+let currentPhoto = locations[0];
+const viewsAt = location => [location, ...(location.extraPhotos || [])];
+const albumPhotos = new Map(locations.flatMap(viewsAt).map(photo => [photo.photoId, photo]));
+const storageKey = photoId => 'lost-developed-photo-' + String(photoId + 1).padStart(2, '0');
+for (const photoId of albumPhotos.keys()) {
   try {
-    if (localStorage.getItem(storageKey(index)) === 'yes') savedPhotos.add(index);
+    if (localStorage.getItem(storageKey(photoId)) === 'yes') savedPhotos.add(photoId);
   } catch {}
 }
 
 function canVisit(index) {
-  return index === 0 || savedPhotos.has(index - 1) || savedPhotos.has(index);
+  return index === 0 || savedPhotos.has(locations[index - 1].photoId) || savedPhotos.has(locations[index].photoId);
 }
 
 function updateAlbum() {
   const count = savedPhotos.size;
-  $('count').textContent = count + '/' + locations.length;
-  $('albumdesc').textContent = count + ' of ' + locations.length + ' photographs discovered.';
-  for (const index of locations.keys()) {
-    const saved = savedPhotos.has(index);
-    $('albumPhoto' + index).hidden = !saved;
-    $('albumEmpty' + index).hidden = saved;
-    $(locations[index].mapButton).disabled = !canVisit(index);
+  $('count').textContent = count + '/' + albumPhotos.size;
+  $('albumdesc').textContent = count + ' of ' + albumPhotos.size + ' photographs discovered.';
+  for (const photoId of albumPhotos.keys()) {
+    const saved = savedPhotos.has(photoId);
+    $('albumPhoto' + photoId).hidden = !saved;
+    $('albumEmpty' + photoId).hidden = saved;
+  }
+  for (const [index, location] of locations.entries()) {
+    $(location.mapButton).disabled = !canVisit(index);
   }
   const lockedIndex = locations.findIndex((_, index) => !canVisit(index));
   $('mapHint').textContent = lockedIndex < 0
@@ -88,15 +197,68 @@ function updateAlbum() {
     : 'Develop the ' + locations[lockedIndex - 1].photoLabel + ' photo to unlock ' + locations[lockedIndex].mapLabel + '.';
 }
 
+const turtleDovePhotoId = 9;
+const doveSaveKey = 'lost-developed-turtle-doves';
+const doveGiftKey = 'lost-developed-turtle-dove-given';
+let hasTurtleDoves = false;
+let doveGiven = false;
+try {
+  doveGiven = localStorage.getItem(doveGiftKey) === 'yes';
+  hasTurtleDoves = doveGiven || localStorage.getItem(doveSaveKey) === 'yes';
+} catch {}
+
+function canGiveDove() {
+  return currentPhoto.photoId === locations[locationIndex].benchView
+    && hasTurtleDoves && !doveGiven && phase !== 'developing';
+}
+
+function giveDove() {
+  if (!canGiveDove()) return;
+  const moveFocus = document.activeElement === $('giveDove');
+  doveGiven = true;
+  try { localStorage.setItem(doveGiftKey, 'yes'); } catch {}
+  setPhotoView(albumPhotos.get(10));
+  if (moveFocus) $('camera').focus();
+  $('hint').textContent = 'She has one dove and you have the other. Take a photo to remember it.';
+  toast('You gave one turtle dove to the Pigeon Lady');
+}
+
+function canTakeDoves() {
+  return locations[locationIndex].photoId === turtleDovePhotoId
+    && savedPhotos.has(turtleDovePhotoId) && !hasTurtleDoves && phase !== 'developing';
+}
+
+function updateBackpack() {
+  $('takeDoves').hidden = !canTakeDoves();
+  $('giveDove').hidden = !canGiveDove();
+  $('backpackPair').hidden = doveGiven;
+  $('backpackSingle').hidden = !doveGiven;
+  $('doveCount').textContent = doveGiven ? 'One turtle dove' : 'Two turtle doves';
+  $('doveNote').textContent = doveGiven ? 'Its twin is with the Pigeon Lady.' : 'One to keep, one to give.';
+  $('backpackEmpty').hidden = hasTurtleDoves;
+  $('backpackDoves').hidden = !hasTurtleDoves;
+}
+
+function takeDoves() {
+  if (!canTakeDoves()) return;
+  const moveFocus = document.activeElement === $('takeDoves');
+  hasTurtleDoves = true;
+  try { localStorage.setItem(doveSaveKey, 'yes'); } catch {}
+  updateBackpack();
+  if (moveFocus) $('backpack').focus();
+  $('hint').textContent = 'The turtle doves are in your backpack. Look for the Pigeon Lady by the bench in Central Park.';
+  toast('Two turtle doves added to your backpack');
+}
+
 let albumReturn = null;
 
-function showPhoto(index, returnToAlbum = false) {
-  const location = locations[index];
-  albumReturn = returnToAlbum ? $('albumInspect' + index) : null;
-  $('phototitle').textContent = location.photoTitle;
-  $('photoImage').src = images + location.photo;
-  $('photoImage').alt = location.photoAlt;
-  $('photoCaption').textContent = location.caption;
+function showPhoto(photoId, returnToAlbum = false) {
+  const photo = albumPhotos.get(photoId);
+  albumReturn = returnToAlbum ? $('albumInspect' + photoId) : null;
+  $('phototitle').textContent = photo.photoTitle;
+  $('photoImage').src = images + photo.photo;
+  $('photoImage').alt = photo.photoAlt;
+  $('photoCaption').textContent = photo.caption;
   showModal('photoModal');
 }
 
@@ -107,21 +269,36 @@ function changeLocation(index) {
   locationIndex = index;
   const location = locations[index];
   scene.dataset.location = String(index);
-  scene.setAttribute('aria-label', location.label);
+  scene.classList.toggle('indoors', Boolean(location.indoors));
   $('chapterNumber').textContent = 'New York City · Chapter ' + location.chapter;
   $('chapterName').textContent = location.title;
+  setPhotoView(location);
+  preloadLocation(index + 1);
+  updateMix();
+}
+
+function nextPhotoView() {
+  const views = viewsAt(locations[locationIndex]).filter(photo => !photo.afterDoveGift || doveGiven);
+  return views[(views.indexOf(currentPhoto) + 1) % views.length];
+}
+
+function setPhotoView(photo) {
+  currentPhoto = photo;
+  scene.dataset.photo = String(photo.photoId);
+  scene.setAttribute('aria-label', photo.label);
   for (const [frameIndex, frame] of sceneFrames.entries()) {
-    const filename = location.frames[frameIndex];
+    const filename = photo.frames[frameIndex];
     if (filename) frame.src = images + filename;
     frame.hidden = !filename;
   }
-  sceneFrames[0].alt = location.sceneAlt;
-  const hasPrint = !location.frames[2];
+  sceneFrames[0].alt = photo.sceneAlt;
+  const hasPrint = !photo.frames[2];
   scene.classList.toggle('has-print', hasPrint);
-  if (hasPrint) $('scenePrint').src = images + location.photo;
+  if (hasPrint) $('scenePrint').src = images + photo.photo;
+  const alternate = nextPhotoView();
+  $('angle').hidden = alternate === currentPhoto;
+  if (alternate !== currentPhoto) $('angle').textContent = 'View ' + alternate.angleName;
   resetCamera();
-  preloadLocation(index + 1);
-  updateMix();
 }
 
 function resetCamera() {
@@ -129,12 +306,15 @@ function resetCamera() {
   scene.classList.remove('inspecting');
   scene.style.setProperty('--develop', '0');
   $('camera').disabled = false;
+  $('angle').disabled = false;
   $('camera').querySelector('span').textContent = 'Take photo';
   $('view').disabled = true;
   $('hotspot').disabled = false;
   $('hotspot').setAttribute('aria-label', 'Take photograph');
   $('hint').textContent = 'Select the camera to take a photograph.';
   $('status').textContent = 'READY';
+  updateBackpack();
+  if (canGiveDove()) $('hint').textContent = 'The Pigeon Lady is nearby. You have a dove for her.';
 }
 
 function capture() {
@@ -145,9 +325,12 @@ function capture() {
     return;
   }
   phase = 'developing';
+  updateBackpack();
   $('camera').disabled = true;
   $('hotspot').disabled = true;
   $('map').disabled = true;
+  $('angle').disabled = true;
+  const photoId = currentPhoto.photoId;
   $('hint').textContent = 'The photograph is developing…';
   $('status').textContent = 'DEVELOPING';
   clickSound('shutter');
@@ -166,20 +349,23 @@ function capture() {
       return;
     }
     phase = 'done';
-    const firstCapture = !savedPhotos.has(locationIndex);
-    savedPhotos.add(locationIndex);
-    try { localStorage.setItem(storageKey(locationIndex), 'yes'); } catch {}
+    const firstCapture = !savedPhotos.has(photoId);
+    savedPhotos.add(photoId);
+    try { localStorage.setItem(storageKey(photoId), 'yes'); } catch {}
     updateAlbum();
     const nextStop = locations[locationIndex + 1];
-    $('hint').textContent = firstCapture && nextStop
-      ? nextStop.mapLabel + ' is now on your map. Select Inspect to see the photograph up close.'
+    $('hint').textContent = firstCapture && nextStop && photoId === locations[locationIndex].photoId
+      ? 'You can now visit ' + nextStop.mapLabel + ' from the map. Select Inspect to see the photograph up close.'
       : 'Your photograph is ready. Select Inspect to see it up close.';
+    updateBackpack();
+    if (canTakeDoves()) $('hint').textContent = 'Mr. Duncan offers you the two turtle doves.';
     $('status').textContent = 'PHOTO COLLECTED';
     $('camera').disabled = false;
     $('camera').querySelector('span').textContent = 'Lower photo';
     $('view').disabled = false;
     $('hotspot').disabled = false;
     $('map').disabled = false;
+    $('angle').disabled = false;
     $('hotspot').setAttribute('aria-label', 'Inspect photograph');
     toast(firstCapture ? 'Photograph added to your album' : 'Photograph developed');
     clickSound('photo');
@@ -189,14 +375,25 @@ function capture() {
 
 function setupLocations() {
   $('camera').onclick = capture;
-  $('hotspot').onclick = () => phase === 'done' ? showPhoto(locationIndex) : capture();
-  $('view').onclick = () => showPhoto(locationIndex);
+  $('takeDoves').onclick = takeDoves;
+  $('giveDove').onclick = giveDove;
+  $('backpack').onclick = () => {
+    updateBackpack();
+    clickSound('zipper');
+    showModal('backpackModal');
+  };
+  updateBackpack();
+  $('hotspot').onclick = () => phase === 'done' ? showPhoto(currentPhoto.photoId) : capture();
+  $('view').onclick = () => showPhoto(currentPhoto.photoId);
+  $('angle').onclick = () => {
+    if (phase !== 'developing') setPhotoView(nextPhotoView());
+  };
   $('album').onclick = () => {
     updateAlbum();
     showModal('albumModal');
   };
-  for (const index of locations.keys()) {
-    $('albumInspect' + index).onclick = () => showPhoto(index, true);
+  for (const photoId of albumPhotos.keys()) {
+    $('albumInspect' + photoId).onclick = () => showPhoto(photoId, true);
   }
   $('map').onclick = () => {
     updateAlbum();
@@ -216,7 +413,7 @@ function setupLocations() {
 function preloadLocation(index) {
   const location = locations[index];
   if (!location) return;
-  for (const name of [...location.frames, location.photo]) {
+  for (const name of viewsAt(location).flatMap(photo => [...photo.frames, photo.photo])) {
     const image = new Image();
     image.src = images + name;
   }
@@ -233,6 +430,7 @@ const effects = {
   rewind: ['talkboy-rewind', .45],
   stop: ['talkboy-stop', .55],
   map: ['map-unfold', .65],
+  zipper: ['backpack-zipper', .60],
 };
 
 function makeTrack(name, loop = false) {
@@ -248,6 +446,8 @@ const ambience = makeTrack('wtc-winter-ambience', true);
 const street = makeTrack('fifth-avenue-winter-ambience', true);
 const rink = makeTrack('rockefeller-rink-ambience', true);
 const park = makeTrack('central-park-winter-ambience', true);
+const plaza = makeTrack('plaza-winter-ambience', true);
+const toyShop = makeTrack('duncans-toy-chest-ambience', true);
 const effectTracks = Object.fromEntries(
   Object.entries(effects).map(([id, [name]]) => [id, makeTrack(name)])
 );
@@ -261,6 +461,8 @@ const locationBeds = [
   { track: street, name: 'the Fifth Avenue ambience', scale: .46, target: 0, pending: false },
   { track: rink, name: 'the Rockefeller Center rink ambience', scale: .46, target: 0, pending: false },
   { track: park, name: 'the Central Park ambience', scale: .46, target: 0, pending: false },
+  { track: plaza, name: 'the Plaza ambience', scale: .46, target: 0, pending: false },
+  { track: toyShop, name: 'the Duncan’s Toy Chest ambience', scale: .46, target: 0, pending: false },
 ];
 const beds = [musicBed, ...locationBeds];
 
