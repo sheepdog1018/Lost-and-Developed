@@ -195,15 +195,18 @@ function makeTrack(name, loop = false) {
 
 const music = makeTrack('christmas-theme', true);
 const ambience = makeTrack('wtc-winter-ambience', true);
+const street = makeTrack('fifth-avenue-winter-ambience', true);
 const effectTracks = Object.fromEntries(
   Object.entries(effects).map(([id, [name]]) => [id, makeTrack(name)])
 );
 let customAmbience, mixFrame = 0, mixTime = 0;
-let soundChosen = false, quietTrackGains;
-const beds = [
-  { track: music, target: 0, pending: false },
-  { track: ambience, target: 0, pending: false },
+let introPlaying = false, introTimer, quietTrackGains;
+const musicBed = { track: music, name: 'the Christmas theme', target: 0, pending: false };
+const locationBeds = [
+  { track: ambience, name: 'the observation deck ambience', scale: .52, target: 0, pending: false },
+  { track: street, name: 'the Fifth Avenue ambience', scale: .46, target: 0, pending: false },
 ];
+const beds = [musicBed, ...locationBeds];
 
 function normalizeQuietTracks() {
   // Media element volume only attenuates. These two recordings measured
@@ -230,7 +233,7 @@ function startBed(bed) {
   bed.track.play().catch(error => {
     if (error.name === 'AbortError') return;
     bed.failed = true;
-    toast('Could not start ' + (bed.track === music ? 'the theme.' : 'the ambience.'));
+    toast('Could not start ' + bed.name + '.');
   }).finally(() => { bed.pending = false; });
 }
 
@@ -245,7 +248,8 @@ function fadeBeds(now) {
       moving = true;
     } else {
       bed.track.volume = bed.target;
-      if (!bed.target && !bed.pending && !bed.track.paused) bed.track.pause();
+      const preparingAmbience = bed === locationBeds[locationIndex] && introPlaying && enabled;
+      if (!bed.target && !preparingAmbience && !bed.pending && !bed.track.paused) bed.track.pause();
     }
   }
   mixFrame = moving ? requestAnimationFrame(fadeBeds) : 0;
@@ -253,8 +257,13 @@ function fadeBeds(now) {
 
 function updateMix() {
   const title = !$('start').hidden;
-  beds[0].target = enabled && title ? levels.music * .42 : 0;
-  beds[1].target = enabled && !title && locationIndex === 0 ? levels.ambience * .52 * (playing || recording ? .25 : 1) : 0;
+  musicBed.target = enabled && (title || introPlaying) ? levels.music * .42 : 0;
+  const locationVolume = enabled && !title && !introPlaying
+    ? levels.ambience * (playing || recording ? .25 : 1)
+    : 0;
+  for (const [index, bed] of locationBeds.entries()) {
+    bed.target = index === locationIndex ? locationVolume * bed.scale : 0;
+  }
   for (const bed of beds) if (bed.target) startBed(bed);
   mixTime = performance.now();
   if (!mixFrame) mixFrame = requestAnimationFrame(fadeBeds);
@@ -268,20 +277,35 @@ function updateMix() {
 }
 
 function toggleSound(on) {
-  soundChosen = true;
   enabled = on;
   $('sound').textContent = on ? '♫' : '♪';
   $('sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
   $('sound').setAttribute('aria-pressed', String(on));
-  $('titleSound').textContent = on ? 'Mute sound' : 'Enable sound';
-  $('titleSound').setAttribute('aria-pressed', String(on));
   if (on) {
     normalizeQuietTracks();
     for (const bed of beds) bed.failed = false;
   } else {
+    endIntro();
     stopTape(false);
   }
   updateMix();
+}
+
+function endIntro() {
+  clearTimeout(introTimer);
+  introPlaying = false;
+  updateMix();
+}
+
+function beginAdventure() {
+  introPlaying = music.paused && levels.music > 0;
+  closeModal();
+  toggleSound(true);
+  if (introPlaying) {
+    // Start both tracks during the click, then bring ambience up after the theme.
+    if (levels.ambience > 0) startBed(locationBeds[locationIndex]);
+    introTimer = setTimeout(endIntro, 3000);
+  }
 }
 
 function clickSound(id) {
@@ -298,14 +322,13 @@ function replaceAmbience(file) {
   customAmbience = file ? URL.createObjectURL(file) : null;
   if (quietTrackGains) quietTrackGains.ambience.gain.value = file ? 1 : 7;
   ambience.src = customAmbience || audioFolder + 'wtc-winter-ambience.mp3';
-  beds[1].failed = false;
+  locationBeds[0].failed = false;
   $('windName').textContent = file ? file.name : 'World Trade Center winter ambience';
   updateMix();
 }
 
 function setupMixer() {
   $('audioSettings').onclick = () => showModal('audioModal');
-  $('titleSound').onclick = () => toggleSound(!enabled);
   for (const [channel, slider, value] of [
     ['music', 'musicLevel', 'musicVal'],
     ['ambience', 'windLevel', 'windVal'],
@@ -329,7 +352,7 @@ function setupMixer() {
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600)}
 function showModal(id){modalFocus=document.activeElement;document.querySelectorAll('.modal').forEach(m=>m.hidden=true);$(id).hidden=false;if(id==='photoModal')clickSound('photo');updateMix();const b=$(id).querySelector('button');if(b)b.focus();}
 function closeModal(){const active=document.querySelector('.modal:not([hidden])');if(active?.id==='photoModal'&&albumReturn){active.hidden=true;$('albumModal').hidden=false;albumReturn.focus();albumReturn=null;modalFocus=$('album');return}if(active&&active.id==='talkModal'){stopTape(false);if(recording)finishRecording();}if(active)active.hidden=true;updateMix();if(modalFocus&&document.contains(modalFocus))modalFocus.focus();}
-$('talk').onclick=()=>{showModal('talkModal');renderTape()};$('sound').onclick=()=>toggleSound(!enabled);$('home').onclick=()=>showModal('start');$('begin').onclick=()=>{closeModal();if(!soundChosen)toggleSound(true)};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);document.querySelectorAll('.modal:not(.start)').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal()}));document.addEventListener('keydown',e=>{let active=document.querySelector('.modal:not([hidden])');if(e.key==='Escape'&&active&&active.id!=='start')closeModal();if(e.key==='Tab'&&active){const buttons=[...active.querySelectorAll('button:not([disabled]), input:not([hidden]), [tabindex="0"]')].filter(b=>b.offsetParent!==null);if(buttons.length){const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
+$('talk').onclick=()=>{showModal('talkModal');renderTape()};$('sound').onclick=()=>toggleSound(!enabled);$('home').onclick=()=>{endIntro();showModal('start')};$('begin').onclick=beginAdventure;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);document.querySelectorAll('.modal:not(.start)').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal()}));document.addEventListener('keydown',e=>{let active=document.querySelector('.modal:not([hidden])');if(e.key==='Escape'&&active&&active.id!=='start')closeModal();if(e.key==='Tab'&&active){const buttons=[...active.querySelectorAll('button:not([disabled]), input:not([hidden]), [tabindex="0"]')].filter(b=>b.offsetParent!==null);if(buttons.length){const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 // Cassette transport, local audio import and microphone recording.
 let tapeBuffer=null,tapeSource=null,tapeGain=null,tapeOffset=0,tapeStarted=0,tapeSpeed=1,playing=false,tapeDuration=24,loadingTape=false,tapeRevision=0,recorderStream=null,mediaRecorder=null,recording=false,recordRequest=false,recChunks=[];
 function position(){return Math.min(tapeDuration,tapeOffset+(playing&&ctx?(ctx.currentTime-tapeStarted)*tapeSpeed:0))}function fmt(sec){return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(Math.floor(sec%60)).padStart(2,'0')}
