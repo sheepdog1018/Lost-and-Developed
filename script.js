@@ -237,7 +237,9 @@ const effectTracks = Object.fromEntries(
   Object.entries(effects).map(([id, [name]]) => [id, makeTrack(name)])
 );
 let customAmbience, mixFrame = 0, mixTime = 0;
-let introPlaying = false, introTimer, quietTrackGains;
+const introHoldMs = 10000;
+const introCrossfadeMs = 5000;
+let introPlaying = false, introTimer, introCrossfadeUntil = 0, photoNormalized = false;
 const musicBed = { track: music, name: 'the Christmas theme', target: 0, pending: false };
 const locationBeds = [
   { track: ambience, name: 'the observation deck ambience', scale: .52, target: 0, pending: false },
@@ -246,23 +248,14 @@ const locationBeds = [
 ];
 const beds = [musicBed, ...locationBeds];
 
-function normalizeQuietTracks() {
-  // Media element volume only attenuates. These two recordings measured
-  // well below the other tracks, so boost them before the output.
-  if (location.protocol === 'file:' || quietTrackGains) return;
+function normalizePhotoCue() {
+  if (location.protocol === 'file:' || photoNormalized) return;
   const context = audio();
   if (!context) return;
-  quietTrackGains = {
-    ambience: boost(ambience, 7),
-    photo: boost(effectTracks.photo, 4),
-  };
-
-  function boost(track, level) {
-    const gain = context.createGain();
-    gain.gain.value = level;
-    context.createMediaElementSource(track).connect(gain).connect(context.destination);
-    return gain;
-  }
+  const gain = context.createGain();
+  gain.gain.value = 4;
+  context.createMediaElementSource(effectTracks.photo).connect(gain).connect(context.destination);
+  photoNormalized = true;
 }
 
 function startBed(bed) {
@@ -276,7 +269,8 @@ function startBed(bed) {
 }
 
 function fadeBeds(now) {
-  const fraction = 1 - Math.exp(-Math.min(100, now - mixTime) / 130);
+  const fadeTime = now < introCrossfadeUntil ? introCrossfadeMs / 5 : 130;
+  const fraction = 1 - Math.exp(-Math.min(100, now - mixTime) / fadeTime);
   mixTime = now;
   let moving = false;
   for (const bed of beds) {
@@ -320,7 +314,7 @@ function toggleSound(on) {
   $('sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
   $('sound').setAttribute('aria-pressed', String(on));
   if (on) {
-    normalizeQuietTracks();
+    normalizePhotoCue();
     for (const bed of beds) bed.failed = false;
   } else {
     endIntro();
@@ -329,20 +323,21 @@ function toggleSound(on) {
   updateMix();
 }
 
-function endIntro() {
+function endIntro(crossfade = false) {
   clearTimeout(introTimer);
   introPlaying = false;
+  introCrossfadeUntil = crossfade ? performance.now() + introCrossfadeMs : 0;
   updateMix();
 }
 
 function beginAdventure() {
-  introPlaying = music.paused && levels.music > 0;
+  introPlaying = levels.music > 0;
   closeModal();
   toggleSound(true);
   if (introPlaying) {
     // Start both tracks during the click, then bring ambience up after the theme.
     if (levels.ambience > 0) startBed(locationBeds[locationIndex]);
-    introTimer = setTimeout(endIntro, 3000);
+    introTimer = setTimeout(() => endIntro(true), introHoldMs);
   }
 }
 
@@ -358,7 +353,6 @@ function replaceAmbience(file) {
   ambience.volume = 0;
   if (customAmbience) URL.revokeObjectURL(customAmbience);
   customAmbience = file ? URL.createObjectURL(file) : null;
-  if (quietTrackGains) quietTrackGains.ambience.gain.value = file ? 1 : 7;
   ambience.src = customAmbience || audioFolder + 'wtc-winter-ambience.mp3';
   locationBeds[0].failed = false;
   $('windName').textContent = file ? file.name : 'World Trade Center winter ambience';
