@@ -6,6 +6,7 @@ const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
   '.webp': 'image/webp',
   '.mp3': 'audio/mpeg',
 };
@@ -13,7 +14,7 @@ const types = {
 const server = http.createServer((request, response) => {
   const url = request.url.split('?')[0];
   const route = url === '/' ? '/index.html' : url;
-  const allowed = /^\/(?:index\.html|style\.css|script\.js|assets\/(?:audio|images)\/[a-z0-9-]+\.(?:mp3|webp))$/;
+  const allowed = /^\/(?:index\.html|style\.css|script\.js|assets\/(?:audio|images)\/[a-z0-9-]+\.(?:mp3|webp|png))$/;
   if (!allowed.test(route)) {
     response.writeHead(404).end();
     return;
