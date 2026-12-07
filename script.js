@@ -220,6 +220,20 @@ const locations = [
     photoAlt: 'A cab passes a lit theater marquee beyond the limo window',
     photoTitle: 'Times Square by limo',
     caption: 'I got the cab, the lights, and a little of the window.',
+    extraPhotos: [
+      {
+        photoId: 15,
+        angleName: 'the bakery',
+        indoors: true,
+        label: 'Inside the limo passing the Christmas Bakery and Santa’s red kettle',
+        frames: ['limo-christmas-bakery.png', 'limo-bakery-developing.png'],
+        sceneAlt: 'Kevin frames Santa and a shopper dropping a coin into the red kettle',
+        photo: 'limo-bakery-polaroid.png',
+        photoAlt: 'A coin falls toward the red kettle as Santa rings his bell outside the Christmas Bakery',
+        photoTitle: 'The bell outside the bakery',
+        caption: 'I caught the coin before it dropped.',
+      },
+    ],
   },
 ];
 
@@ -257,6 +271,45 @@ function updateAlbum() {
   $('mapHint').textContent = lockedIndex < 0
     ? 'Choose a stop to revisit it.'
     : 'Develop the ' + locations[lockedIndex - 1].photoLabel + ' photo to unlock ' + locations[lockedIndex].mapLabel + '.';
+}
+
+const bakeryPhotoId = 15;
+const hospitalPhotoId = 13;
+const gingerbreadKey = 'lost-developed-gingerbread-tin';
+let gingerbread = null;
+try { gingerbread = localStorage.getItem(gingerbreadKey); } catch {}
+
+function canEnterBakery() {
+  return currentPhoto.photoId === bakeryPhotoId && savedPhotos.has(bakeryPhotoId)
+    && !gingerbread && phase !== 'developing';
+}
+
+function canDeliverTin() {
+  return currentPhoto.photoId === hospitalPhotoId && gingerbread === 'carried' && phase !== 'developing';
+}
+
+function saveGingerbread(state) {
+  gingerbread = state;
+  try { localStorage.setItem(gingerbreadKey, state); } catch {}
+  updateBackpack();
+}
+
+function takeTin() {
+  if (!canEnterBakery() || $('bakeryModal').hidden) return;
+  saveGingerbread('carried');
+  closeModal();
+  $('backpack').focus();
+  $('hint').textContent = 'Take the tin to the gift-cart volunteers at the Children’s Hospital.';
+  toast('Gingerbread tin added to your backpack');
+}
+
+function deliverTin() {
+  if (!canDeliverTin()) return;
+  const moveFocus = document.activeElement === $('deliverTin');
+  saveGingerbread('delivered');
+  if (moveFocus) $('backpack').focus();
+  $('hint').textContent = 'The gift-cart volunteers thank you for the gingerbread.';
+  toast('Gingerbread delivered to the hospital volunteers');
 }
 
 const turtleDovePhotoId = 9;
@@ -297,7 +350,10 @@ function updateBackpack() {
   $('backpackSingle').hidden = !doveGiven;
   $('doveCount').textContent = doveGiven ? 'One turtle dove' : 'Two turtle doves';
   $('doveNote').textContent = doveGiven ? 'Its twin is with the Pigeon Lady.' : 'One to keep, one to give.';
-  $('backpackEmpty').hidden = hasTurtleDoves;
+  $('enterBakery').hidden = !canEnterBakery();
+  $('deliverTin').hidden = !canDeliverTin();
+  $('backpackTin').hidden = gingerbread !== 'carried';
+  $('backpackEmpty').hidden = hasTurtleDoves || gingerbread === 'carried';
   $('backpackDoves').hidden = !hasTurtleDoves;
 }
 
@@ -483,13 +539,14 @@ function resetProgress() {
   endIntro();
 
   let persisted = true;
-  for (const key of [...albumPhotos.keys()].map(storageKey).concat(doveSaveKey, doveGiftKey, roomServiceKey)) {
+  for (const key of [...albumPhotos.keys()].map(storageKey).concat(doveSaveKey, doveGiftKey, roomServiceKey, gingerbreadKey)) {
     try { localStorage.removeItem(key); } catch { persisted = false; }
   }
   savedPhotos.clear();
   hasTurtleDoves = false;
   doveGiven = false;
   roomServiceDelivered = false;
+  gingerbread = null;
   albumReturn = null;
   phase = 'ready';
   $('map').disabled = false;
@@ -546,6 +603,7 @@ function capture() {
     updateBackpack();
     updateRoomService();
     if (canTakeDoves()) $('hint').textContent = 'Mr. Duncan offers you the two turtle doves.';
+    if (canEnterBakery()) $('hint').textContent = 'You can stop and go inside the bakery.';
     toast(firstCapture ? 'Photograph added to your album' : 'Photograph developed');
     clickSound('photo');
   }
@@ -556,6 +614,11 @@ function setupLocations() {
   $('camera').onclick = capture;
   $('takeDoves').onclick = takeDoves;
   $('giveDove').onclick = giveDove;
+  $('enterBakery').onclick = () => {
+    if (canEnterBakery()) showModal('bakeryModal');
+  };
+  $('takeTin').onclick = takeTin;
+  $('deliverTin').onclick = deliverTin;
   $('orderRoomService').onclick = orderRoomService;
   roomServiceRecording.onended = finishRoomService;
   updateRoomService();
@@ -640,6 +703,8 @@ const park = makeTrack('central-park-winter-ambience', true);
 const plaza = makeTrack('plaza-winter-ambience', true);
 const toyShop = makeTrack('duncans-toy-chest-ambience', true);
 const limo = makeTrack('limo-tour-ambience', true);
+const suite = makeTrack('plaza-suite-ambience', true);
+const bakery = makeTrack('christmas-bakery-ambience', true);
 const effectTracks = Object.fromEntries(
   Object.entries(effects).map(([id, [name]]) => [id, makeTrack(name)])
 );
@@ -659,7 +724,15 @@ const locationBeds = [
   null, // Children’s Hospital ambience pending.
   { track: limo, name: 'the limo cabin ambience', scale: .46, target: 0, pending: false },
 ];
-const beds = [musicBed, ...locationBeds.filter(Boolean)];
+const suiteBed = { track: suite, name: 'the Plaza suite ambience', scale: .42, target: 0, pending: false };
+const bakeryBed = { track: bakery, name: 'the Christmas Bakery ambience', scale: .46, target: 0, pending: false };
+const ambienceBeds = [...locationBeds.filter(Boolean), suiteBed, bakeryBed];
+const beds = [musicBed, ...ambienceBeds];
+
+function activeAmbienceBed() {
+  if (!$('bakeryModal').hidden) return bakeryBed;
+  return currentPhoto.afterRoomService ? suiteBed : locationBeds[locationIndex];
+}
 
 function normalizePhotoCue() {
   if (location.protocol === 'file:' || photoNormalized) return;
@@ -693,7 +766,7 @@ function fadeBeds(now) {
       moving = true;
     } else {
       bed.track.volume = bed.target;
-      const preparingAmbience = bed === locationBeds[locationIndex] && introPlaying && enabled;
+      const preparingAmbience = bed === activeAmbienceBed() && introPlaying && enabled;
       if (!bed.target && !preparingAmbience && !bed.pending && !bed.track.paused) bed.track.pause();
     }
   }
@@ -704,10 +777,11 @@ function updateMix() {
   const title = !$('start').hidden;
   musicBed.target = enabled && (title || introPlaying) ? levels.music * .42 : 0;
   const locationVolume = enabled && !title && !introPlaying
-    ? levels.ambience * (playing || recording || roomServicePending ? .25 : 1) * (currentPhoto.afterRoomService ? .30 : 1)
+    ? levels.ambience * (playing || recording || roomServicePending ? .25 : 1)
     : 0;
-  for (const [index, bed] of locationBeds.entries()) {
-    if (bed) bed.target = index === locationIndex ? locationVolume * bed.scale : 0;
+  const activeBed = activeAmbienceBed();
+  for (const bed of ambienceBeds) {
+    bed.target = bed === activeBed ? locationVolume * bed.scale : 0;
   }
   for (const bed of beds) if (bed.target) startBed(bed);
   mixTime = performance.now();
@@ -751,7 +825,7 @@ function beginAdventure() {
   toggleSound(true);
   if (introPlaying) {
     // Start both tracks during the click, then bring ambience up after the theme.
-    const localBed = locationBeds[locationIndex];
+    const localBed = activeAmbienceBed();
     if (levels.ambience > 0 && localBed) startBed(localBed);
     introTimer = setTimeout(() => endIntro(true), introHoldMs);
   }

@@ -194,3 +194,20 @@
 @media (max-width: 560px), (max-height: 520px) {
   .map-pin-rink .map-label { margin-top: -8px; }
 }
+
+.scene[data-photo="15"] .scene-print {
+  left: 30.81%;
+  top: 41.22%;
+  width: 6.62%;
+  height: 11.61%;
+  transform: rotate(8deg);
+}
+.scene[data-photo="15"] .hotspot { left: 28%; top: 36%; width: 13%; height: 26%; }
+.scene[data-photo="15"].inspecting .hotspot { left: 29%; top: 38%; width: 11%; height: 22%; }
+#enterBakery[hidden], #deliverTin[hidden], #backpackTin[hidden] { display: none; }
+.bakery-panel { width: min(92vw, 820px); }
+.bakery-panel h2 { padding-right: 36px; }
+.bakery-panel img, #backpackTin img { display: block; width: 100%; height: auto; border-radius: 6px; }
+#backpackTin { margin: 12px 0 0; }
+#backpackTin figcaption { display: grid; gap: 4px; padding-top: 10px; }
+#backpackTin figcaption span { color: #e3d5bb; font-size: 14px; }
