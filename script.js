@@ -195,6 +195,7 @@ const locations = [
     photoId: 13,
     mapButton: 'mapHospital',
     mapLabel: 'the Children’s Hospital',
+    photoLabel: 'Christmas delivery',
     title: 'Christmas Delivery',
     label: 'Children’s hospital entrance with a Christmas toy delivery',
     frames: ['childrens-hospital-delivery.png', 'childrens-hospital-developing.png'],
@@ -203,6 +204,22 @@ const locations = [
     photoAlt: 'A teddy bear peeks out from Duncan’s gift cart under the hospital’s Christmas lights',
     photoTitle: 'Christmas delivery',
     caption: 'Now I knew where Mr. Duncan’s toys were going.',
+  },
+  {
+    chapter: '14',
+    photoId: 14,
+    mapButton: 'mapLimo',
+    mapLabel: 'the Limo Tour',
+    title: 'Times Square by Limo',
+    indoors: true,
+    angleName: 'Times Square',
+    label: 'Inside Kevin’s limousine as it passes through Times Square',
+    frames: ['limo-times-square.png', 'limo-times-square-developing.png'],
+    sceneAlt: 'Kevin photographs a snowy Times Square marquee through the limo window beside his pizza and Talkboy',
+    photo: 'limo-times-square-polaroid.png',
+    photoAlt: 'A cab passes a lit theater marquee beyond the limo window',
+    photoTitle: 'Times Square by limo',
+    caption: 'I got the cab, the lights, and a little of the window.',
   },
 ];
 
@@ -622,6 +639,7 @@ const rink = makeTrack('rockefeller-rink-ambience', true);
 const park = makeTrack('central-park-winter-ambience', true);
 const plaza = makeTrack('plaza-winter-ambience', true);
 const toyShop = makeTrack('duncans-toy-chest-ambience', true);
+const limo = makeTrack('limo-tour-ambience', true);
 const effectTracks = Object.fromEntries(
   Object.entries(effects).map(([id, [name]]) => [id, makeTrack(name)])
 );
@@ -637,8 +655,11 @@ const locationBeds = [
   { track: park, name: 'the Central Park ambience', scale: .46, target: 0, pending: false },
   { track: plaza, name: 'the Plaza ambience', scale: .46, target: 0, pending: false },
   { track: toyShop, name: 'the Duncan’s Toy Chest ambience', scale: .46, target: 0, pending: false },
+  null, // Brownstone Roof ambience pending.
+  null, // Children’s Hospital ambience pending.
+  { track: limo, name: 'the limo cabin ambience', scale: .46, target: 0, pending: false },
 ];
-const beds = [musicBed, ...locationBeds];
+const beds = [musicBed, ...locationBeds.filter(Boolean)];
 
 function normalizePhotoCue() {
   if (location.protocol === 'file:' || photoNormalized) return;
@@ -686,7 +707,7 @@ function updateMix() {
     ? levels.ambience * (playing || recording || roomServicePending ? .25 : 1) * (currentPhoto.afterRoomService ? .30 : 1)
     : 0;
   for (const [index, bed] of locationBeds.entries()) {
-    bed.target = index === locationIndex ? locationVolume * bed.scale : 0;
+    if (bed) bed.target = index === locationIndex ? locationVolume * bed.scale : 0;
   }
   for (const bed of beds) if (bed.target) startBed(bed);
   mixTime = performance.now();

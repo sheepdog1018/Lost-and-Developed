@@ -179,3 +179,18 @@
   .map-pin-hospital .map-label { margin-top: 7px; }
   .map-pin-duncans .map-label { margin-top: -2px; }
 }
+
+.scene[data-photo="14"] .scene-print {
+  left: 30.81%;
+  top: 41.22%;
+  width: 6.62%;
+  height: 11.61%;
+  transform: rotate(8deg);
+}
+.scene[data-photo="14"] .hotspot { left: 28%; top: 36%; width: 13%; height: 26%; }
+.scene[data-photo="14"].inspecting .hotspot { left: 29%; top: 38%; width: 11%; height: 22%; }
+.map-pin-limo { --pin-x: 44%; --pin-y: 48%; }
+.map-pin-limo .map-label { right: calc(100% - 2px); left: auto; }
+@media (max-width: 560px), (max-height: 520px) {
+  .map-pin-rink .map-label { margin-top: -8px; }
+}
