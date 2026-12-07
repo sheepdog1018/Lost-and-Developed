@@ -163,6 +163,7 @@ const locations = [
     photoId: 9,
     mapButton: 'mapDuncans',
     mapLabel: 'Duncan’s Toy Chest',
+    photoLabel: 'turtle-dove',
     title: 'Duncan’s Toy Chest',
     indoors: true,
     label: 'Inside Duncan’s Toy Chest at the checkout counter',
@@ -172,6 +173,21 @@ const locations = [
     photoAlt: 'Mr. Duncan offers two white ceramic turtle doves in a velvet box',
     photoTitle: 'One to keep, one to give',
     caption: 'I knew who I wanted to give the other one to.',
+  },
+  {
+    chapter: '12',
+    photoId: 12,
+    mapButton: 'mapBrownstone',
+    mapLabel: 'the Brownstone Roof',
+    title: 'Lights Across the Rooftops',
+    label: 'Snowy brownstone roof overlooking the children’s hospital',
+    frames: ['brownstone-rooftop.png', 'brownstone-rooftop-developing.png'],
+    readyHint: 'Select the hospital or Take photo to photograph the Christmas lights.',
+    sceneAlt: 'Kevin’s first-person view of nearby colored Christmas bulbs and the distant children’s hospital, with bricks resting in the snow',
+    photo: 'brownstone-hospital-polaroid.png',
+    photoAlt: 'The children’s hospital aglow at Christmas beyond a row of snow-covered rooftops',
+    photoTitle: 'Lights across the rooftops',
+    caption: 'You could see their Christmas lights from blocks away.',
   },
 ];
 
@@ -389,7 +405,8 @@ function resetCamera() {
   $('view').querySelector('span').textContent = 'Inspect';
   $('hotspot').disabled = false;
   $('hotspot').setAttribute('aria-label', saved ? 'Bring out photograph' : 'Take photograph');
-  $('hint').textContent = saved ? 'Select Inspect to bring out your photograph.' : 'Select the camera to take a photograph.';
+  $('hint').textContent = saved ? 'Select Inspect to bring out your photograph.'
+    : (currentPhoto.readyHint || 'Select the camera to take a photograph.');
   $('status').textContent = saved ? 'PHOTO STOWED' : 'READY';
   updateBackpack();
   updateRoomService();
