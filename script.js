@@ -179,6 +179,7 @@ const locations = [
     photoId: 12,
     mapButton: 'mapBrownstone',
     mapLabel: 'the Brownstone Roof',
+    photoLabel: 'rooftop',
     title: 'Lights Across the Rooftops',
     label: 'Snowy brownstone roof overlooking the children’s hospital',
     frames: ['brownstone-rooftop.png', 'brownstone-rooftop-developing.png'],
@@ -188,6 +189,20 @@ const locations = [
     photoAlt: 'The children’s hospital aglow at Christmas beyond a row of snow-covered rooftops',
     photoTitle: 'Lights across the rooftops',
     caption: 'You could see their Christmas lights from blocks away.',
+  },
+  {
+    chapter: '13',
+    photoId: 13,
+    mapButton: 'mapHospital',
+    mapLabel: 'the Children’s Hospital',
+    title: 'Christmas Delivery',
+    label: 'Children’s hospital entrance with a Christmas toy delivery',
+    frames: ['childrens-hospital-delivery.png', 'childrens-hospital-developing.png'],
+    sceneAlt: 'Kevin aims his camera at Duncan’s cart of wrapped gifts outside the children’s hospital',
+    photo: 'childrens-hospital-polaroid.png',
+    photoAlt: 'A teddy bear peeks out from Duncan’s gift cart under the hospital’s Christmas lights',
+    photoTitle: 'Christmas delivery',
+    caption: 'Now I knew where Mr. Duncan’s toys were going.',
   },
 ];
 
@@ -494,7 +509,7 @@ function capture() {
   scene.classList.add('inspecting');
   ejectTimer = setTimeout(() => clickSound('eject'), 350);
   const start = performance.now();
-  const duration = 7000;
+  const duration = 5250;
   function develop(now) {
     const progress = Math.min(1, (now - start) / duration);
     scene.style.setProperty('--develop', String(Math.pow(progress, 1.35)));

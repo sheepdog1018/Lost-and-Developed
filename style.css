@@ -164,3 +164,18 @@
 .scene[data-photo="12"] .hotspot { left: 60%; top: 22%; width: 34%; height: 31%; }
 .scene[data-photo="12"].inspecting .hotspot { left: 29%; top: 43%; width: 14%; height: 26%; }
 .map-pin-brownstone { --pin-x: 40%; --pin-y: 67%; }
+
+.scene[data-photo="13"] .scene-print {
+  left: 30.89%;
+  top: 44.67%;
+  width: 6.06%;
+  height: 10.9%;
+  transform: rotate(8deg);
+}
+.scene[data-photo="13"].inspecting .hotspot { left: 29%; top: 42%; width: 11%; }
+.map-pin-hospital { --pin-x: 44%; --pin-y: 61%; }
+.map-pin-hospital .map-label { right: calc(100% - 2px); left: auto; }
+@media (max-width: 560px), (max-height: 520px) {
+  .map-pin-hospital .map-label { margin-top: 7px; }
+  .map-pin-duncans .map-label { margin-top: -2px; }
+}
