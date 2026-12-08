@@ -233,6 +233,18 @@ const locations = [
         photoTitle: 'The bell outside the bakery',
         caption: 'I caught the coin before it dropped.',
       },
+      {
+        photoId: 16,
+        angleName: 'the Flatiron',
+        indoors: true,
+        label: 'Inside the limo passing the Flatiron Building on Broadway',
+        frames: ['limo-flatiron.png', 'limo-flatiron-developing.png'],
+        sceneAlt: 'Kevin photographs the Flatiron through the limo window, with colored lights and a vintage movie poster along Broadway',
+        photo: 'limo-flatiron-polaroid.png',
+        photoAlt: 'The Flatiron Building on a snowy Broadway night, framed by colored bulbs and a vintage movie poster',
+        photoTitle: 'Broadway lights at the Flatiron',
+        caption: 'I knew that movie poster looked familiar.',
+      },
     ],
   },
 ];
@@ -479,6 +491,13 @@ function updateAngleButton() {
 let developmentFrame;
 let ejectTimer;
 
+function guideFirstTrip() {
+  const firstTrip = locationIndex === 0 && savedPhotos.has(0)
+    && !savedPhotos.has(1) && phase !== 'developing';
+  $('map').classList.toggle('map-next-step', firstTrip);
+  if (firstTrip) $('hint').textContent = 'Open Map and select Fifth Avenue to keep exploring.';
+}
+
 function resetCamera() {
   const saved = savedPhotos.has(currentPhoto.photoId);
   phase = saved ? 'stowed' : 'ready';
@@ -499,6 +518,7 @@ function resetCamera() {
   updateBackpack();
   updateRoomService();
   if (canGiveDove()) $('hint').textContent = 'The Pigeon Lady is nearby. You have a dove for her.';
+  guideFirstTrip();
 }
 
 function showDevelopedPhoto() {
@@ -524,6 +544,7 @@ function switchPhotoPosition() {
   } else if (phase === 'stowed') {
     showDevelopedPhoto();
     $('hint').textContent = 'Select the photograph to see it up close.';
+    guideFirstTrip();
   } else {
     return;
   }
@@ -566,6 +587,7 @@ function capture() {
     return;
   }
   phase = 'developing';
+  guideFirstTrip();
   updateBackpack();
   updateRoomService();
   $('camera').disabled = true;
@@ -604,6 +626,7 @@ function capture() {
     updateRoomService();
     if (canTakeDoves()) $('hint').textContent = 'Mr. Duncan offers you the two turtle doves.';
     if (canEnterBakery()) $('hint').textContent = 'You can stop and go inside the bakery.';
+    guideFirstTrip();
     toast(firstCapture ? 'Photograph added to your album' : 'Photograph developed');
     clickSound('photo');
   }

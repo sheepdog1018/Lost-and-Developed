@@ -211,3 +211,17 @@
 #backpackTin { margin: 12px 0 0; }
 #backpackTin figcaption { display: grid; gap: 4px; padding-top: 10px; }
 #backpackTin figcaption span { color: #e3d5bb; font-size: 14px; }
+
+.action.map-next-step {
+  border-color: #d4b589;
+  box-shadow: 0 0 0 1px #d4b58942;
+}
+.scene[data-photo="16"] .scene-print {
+  left: 30.83%;
+  top: 42.44%;
+  width: 6.45%;
+  height: 11.01%;
+  transform: rotate(6deg);
+}
+.scene[data-photo="16"] .hotspot { left: 28%; top: 36%; width: 13%; height: 26%; }
+.scene[data-photo="16"].inspecting .hotspot { left: 29%; top: 39%; width: 11%; height: 22%; }
